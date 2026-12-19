@@ -1,4 +1,5 @@
 import os
+import asyncio
 from telegram import (
     Update,
     KeyboardButton,
@@ -63,6 +64,8 @@ async def handle_contact(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
 def main() -> None:
     if not BOT_TOKEN:
         raise RuntimeError("BOT_TOKEN environment variable is missing.")
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
     app = Application.builder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(MessageHandler(filters.CONTACT, handle_contact))
@@ -71,3 +74,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+    
