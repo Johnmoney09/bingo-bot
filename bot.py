@@ -15,10 +15,8 @@ from telegram.ext import (
     filters,
 )
 
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
-MINI_APP_URL = os.environ.get("MINI_APP_URL", "https://johnmoney09.github.io/Bingo/")
-
-# ለሙከራ ብቻ (በፕሮዳክሽን ጊዜ ወደ PostgreSQL/SQLite ቀይር)
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
+MINI_APP_URL = os.environ.get("MINI_APP_URL", "https://johnmoney09.github.io/Bingo/").strip()
 USERS = {}
 
 
@@ -31,12 +29,11 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         ],
         resize_keyboard=True,
     )
-    text = (
+    await update.message.reply_text(
         f"👋 እንኳን ደህና መጡ {user.first_name}!\n\n"
-        "🎁 50.00 ETB (Demo) የመመዝገቢያ ቦነስ ለማግኘት እና ጨዋታውን ለመክፈት "
-        "ከታች ያለውን ቁልፍ ተጭነው ስልክ ቁጥርዎን ያጋሩ።"
+        "🎁 50.00 ETB (Demo) ቦነስ ለማግኘት ስልክ ቁጥርዎን ያጋሩ።",
+        reply_markup=keyboard,
     )
-    await update.message.reply_text(text, reply_markup=keyboard)
 
 
 async def handle_contact(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -47,13 +44,12 @@ async def handle_contact(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         return
 
     phone = contact.phone_number
-    is_new = user.id not in USERS
-    if is_new:
+    if user.id not in USERS:
         USERS[user.id] = {"phone": phone, "balance": 50.0}
         bonus_msg = "የመመዝገቢያ ቦነስ: 50.00 ETB (Demo) ተሰጥቷል!"
     else:
         USERS[user.id]["phone"] = phone
-        bonus_msg = f"ቀድሞ ተመዝግበዋል። ቀሪ ሂሳብ: {USERS[user.id]['balance']:.2f} ETB (Demo)"
+        bonus_msg = f"ቀሪ ሂሳብ: {USERS[user.id]['balance']:.2f} ETB (Demo)"
 
     inline_kb = InlineKeyboardMarkup(
         [[InlineKeyboardButton("🎮 Play Bingo (Demo)", web_app=WebAppInfo(url=MINI_APP_URL))]]
